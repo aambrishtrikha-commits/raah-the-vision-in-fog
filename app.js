@@ -125,8 +125,7 @@ function syncSliders() {
 }
 
 function configureSliders() {
-  const displayed = new Set(['omega', 'cgain', 'expo', 'gam', 'nr', 'dn', 'edge']);
-  for (const param of renderer.params.filter(item => displayed.has(item.k))) {
+  for (const param of renderer.params) {
     const label = document.createElement('label');
     const output = document.createElement('output');
     const input = document.createElement('input');
