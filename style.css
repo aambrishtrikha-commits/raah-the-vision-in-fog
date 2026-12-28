@@ -210,3 +210,9 @@ summary { min-height: 43px; align-content: center; cursor: pointer; font-weight:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.startup-credit { margin-inline: auto; }
+@media (max-width: 560px) {
+  .usage { flex-wrap: wrap; }
+  .startup-credit { flex-basis: 100%; order: 1; margin: 0; }
+}
