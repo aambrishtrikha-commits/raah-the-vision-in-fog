@@ -1,5 +1,7 @@
 # Raah
 
+Built by AppD AI, a DPIIT-recognised startup
+
 Raah is an open-source web app for enhancing foggy and low-light footage from a live camera, photos, or recorded videos. WebGL processing runs in the browser, with a 1280-pixel limit on the long edge. Raah keeps media on your device and supports before-and-after comparison, PNG and video export, and offline use.
 
 [Project website: raah.appd.ai](https://raah.appd.ai)

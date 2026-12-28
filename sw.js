@@ -1,4 +1,4 @@
-const cacheName = 'raah-v10:' + self.registration.scope;
+const cacheName = 'raah-v11:' + self.registration.scope;
 const assets = [
   './index.html', './use.html', './style.css', './app.js', './renderer.js', './sample.js', './analytics.js',
   './manifest.webmanifest', './logo.svg', './icon.svg', './icon-192.png', './icon-512.png', './github-mark.svg'
