@@ -17,7 +17,11 @@ if (($_SERVER['HTTP_HOST'] ?? '') !== 'raah.appd.ai'
 
 $request = json_decode((string) file_get_contents('php://input', false, null, 0, 128), true);
 $event = $request['event'] ?? '';
-$events = ['short_visit', 'short_github_click', 'other_github_click'];
+$events = [
+    'short_visit', 'short_github_click',
+    'linkedin_visit', 'linkedin_github_click',
+    'other_github_click',
+];
 if (!in_array($event, $events, true)) {
     http_response_code(400);
     exit;

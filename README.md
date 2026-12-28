@@ -29,11 +29,12 @@ Use the live camera while parked or as a passenger. Enhancement can obscure or e
 
 ## Launch tracking
 
-[Tracked link for Vaibhav Sisinty’s Short](https://raah.appd.ai/vaibhav)
+- [Tracked link for Vaibhav Sisinty’s Short](https://raah.appd.ai/vaibhav)
+- [Tracked link for the LinkedIn launch post](https://raah.appd.ai/linkedin)
 
-The short URL redirects to Raah’s homepage with the campaign parameters used by the existing counters.
+Each short URL redirects to Raah’s homepage with its own campaign parameters.
 
-Raah records daily UTC totals for tagged page loads and outbound GitHub clicks. Counters distinguish clicks from the Short and other visits. The app sends only the event name and uses no analytics cookies, visitor IDs, or media data. Page loads are counted as visits, so reloads can increase the total.
+Raah records daily UTC totals for tagged page loads and outbound GitHub clicks. The Short uses `short_visit` and `short_github_click`. LinkedIn uses `linkedin_visit` and `linkedin_github_click`. Clicks outside those campaigns use `other_github_click`. Attribution uses the campaign on the current page. The app sends only the event name and uses no analytics cookies, visitor IDs, or media data. Page loads are counted as visits, so reloads can increase the total.
 
 The production endpoint runs on PHP. On Hostinger, the account owner can read `.raah-analytics/daily.json` in the `appd.ai` domain directory above `public_html`. The counters are private and stay in place across app deployments.
 

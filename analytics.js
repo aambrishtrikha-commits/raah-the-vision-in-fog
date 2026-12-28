@@ -5,10 +5,15 @@
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
 
   const params = new URLSearchParams(location.search);
-  const fromShort = params.get('utm_source') === 'youtube'
-    && params.get('utm_medium') === 'video'
-    && params.get('utm_campaign') === 'raah_launch'
-    && params.get('utm_content') === 'vaibhav_sisinity_short';
+  const campaigns = [
+    { name: 'short', source: 'youtube', medium: 'video', content: 'vaibhav_sisinity_short' },
+    { name: 'linkedin', source: 'linkedin', medium: 'social', content: 'linkedin_post' }
+  ];
+  const campaign = params.get('utm_campaign') === 'raah_launch' && campaigns.find(item =>
+    params.get('utm_source') === item.source
+    && params.get('utm_medium') === item.medium
+    && params.get('utm_content') === item.content
+  );
 
   function count(event) {
     fetch('./analytics.php', {
@@ -22,10 +27,10 @@
     }).catch(() => {});
   }
 
-  if (fromShort) count('short_visit');
+  if (campaign) count(campaign.name + '_visit');
 
   const repoLink = document.getElementById('repoLink');
-  const countRepoClick = () => count(fromShort ? 'short_github_click' : 'other_github_click');
+  const countRepoClick = () => count((campaign?.name ?? 'other') + '_github_click');
   repoLink.addEventListener('click', countRepoClick);
   repoLink.addEventListener('auxclick', event => {
     if (event.button === 1) countRepoClick();
