@@ -1,7 +1,7 @@
-const cacheName = 'raah-v5:' + self.registration.scope;
+const cacheName = 'raah-v6:' + self.registration.scope;
 const assets = [
   './index.html', './style.css', './app.js', './renderer.js', './sample.js', './analytics.js',
-  './manifest.webmanifest', './logo.svg', './icon.svg', './icon-192.png', './icon-512.png'
+  './manifest.webmanifest', './logo.svg', './icon.svg', './icon-192.png', './icon-512.png', './github-mark.svg'
 ].map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener('install', event => {
