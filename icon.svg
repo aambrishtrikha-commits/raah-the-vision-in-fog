@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Raah</title>
+  <rect width="128" height="128" rx="31" fill="#3d4cb2"/>
+  <path d="M35 67a29 29 0 1 1 58 0" fill="none" stroke="#f5b656" stroke-width="8" stroke-linecap="round"/>
+  <path d="M28 98h72L74 67H55Z" fill="#fffaf0"/>
+  <path d="M64 73v5m0 7v6" stroke="#3d4cb2" stroke-width="3.8" stroke-linecap="round"/>
+</svg>
