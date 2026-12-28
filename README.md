@@ -69,3 +69,13 @@ Email [next@appd.ai](mailto:next@appd.ai?subject=Raah%20automotive%20camera%20ev
 Commercial use is permitted under the [MIT License](https://github.com/aambrishtrikha-commits/raah-the-vision-in-fog/blob/main/LICENSE), subject to retaining the applicable copyright and permission notices. AppD AI evaluation and support are optional services.
 
 Raah is offered for footage review and controlled evaluation. It has no automotive safety validation for use as a driving aid, in ADAS, or in vehicle control.
+
+## Use and licensing in India
+
+Raah’s current browser app processes photos, video, and camera footage on the user’s device. For this browser-based use in India, MeitY registration or prior approval is not required under the applicable schemes reviewed.
+
+Commercial use is permitted under the [MIT License](LICENSE). Keep the applicable copyright and permission notices when redistributing the software. AppD AI offers optional paid evaluation, integration, and support.
+
+Production in-vehicle deployment, particularly live driver assistance or vehicle control, requires a separate regulatory and safety review for the intended use.
+
+[Read the licensing summary on raah.appd.ai](https://raah.appd.ai/use.html).
