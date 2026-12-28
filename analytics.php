@@ -20,6 +20,9 @@ $event = $request['event'] ?? '';
 $events = [
     'short_visit', 'short_github_click',
     'linkedin_visit', 'linkedin_github_click',
+    'facebook_visit', 'facebook_github_click',
+    'instagram_visit', 'instagram_github_click',
+    'whatsapp_visit', 'whatsapp_github_click',
     'other_github_click',
 ];
 if (!in_array($event, $events, true)) {

@@ -7,7 +7,10 @@
   const params = new URLSearchParams(location.search);
   const campaigns = [
     { name: 'short', source: 'youtube', medium: 'video', content: 'vaibhav_sisinity_short' },
-    { name: 'linkedin', source: 'linkedin', medium: 'social', content: 'linkedin_post' }
+    { name: 'linkedin', source: 'linkedin', medium: 'social', content: 'linkedin_post' },
+    { name: 'facebook', source: 'facebook', medium: 'social', content: 'facebook_post' },
+    { name: 'instagram', source: 'instagram', medium: 'social', content: 'instagram_post' },
+    { name: 'whatsapp', source: 'whatsapp', medium: 'social', content: 'whatsapp_post' }
   ];
   const campaign = params.get('utm_campaign') === 'raah_launch' && campaigns.find(item =>
     params.get('utm_source') === item.source
