@@ -27,6 +27,21 @@
     <p>Commercial use is permitted under the <a href="https://github.com/aambrishtrikha-commits/raah-the-vision-in-fog/blob/main/LICENSE">MIT License</a>. Keep the applicable copyright and permission notices when redistributing the software. AppD AI offers optional paid evaluation, integration, and support.</p>
     <h2>In-vehicle deployment</h2>
     <p>Production in-vehicle deployment, particularly live driver assistance or vehicle control, requires a separate regulatory and safety review for the intended use.</p>
+    <h2 id="analytics">Analytics and privacy</h2>
+    <p>Raah counts campaign interactions and GitHub clicks in daily totals. Optional Google Analytics cookies measure page views, sessions and GitHub clicks. Camera footage, files and bookmarks stay on your device. Do Not Track and Global Privacy Control disable tracking.</p>
+    <button id="disableGA">Turn off Google Analytics</button> <button id="resetGA">Ask me again</button>
+    <p role="status" id="choice"></p>
+    <script>
+      function preference(value) {
+        if(value) localStorage.setItem('raah-ga4-choice',value);
+        else localStorage.removeItem('raah-ga4-choice');
+        for(const key of ['_ga','_ga_RZ8ZPMCN0P'])
+          document.cookie=key+'=; Domain=raah.appd.ai; Path=/; Max-Age=0; Secure';
+        document.getElementById('choice').textContent='Saved. Reload any open Raah tabs for this change to apply.';
+      }
+      document.getElementById('disableGA').onclick=()=>preference('no');
+      document.getElementById('resetGA').onclick=()=>preference('');
+    </script>
   </main>
 </body>
 </html>
