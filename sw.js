@@ -1,6 +1,6 @@
-const cacheName = 'raah-v13:' + self.registration.scope;
+const cacheName = 'raah-v14:' + self.registration.scope;
 const assets = [
-  './index.html', './use.html', './style.css?v=13', './app.js?v=13', './renderer.js?v=13', './sample.js', './analytics.js',
+  './index.html?v=14', './use.html', './style.css?v=13', './app.js?v=14', './renderer.js?v=13', './sample.js', './analytics.js',
   './manifest.webmanifest', './logo.svg', './icon.svg', './icon-192.png', './icon-512.png', './github-mark.svg'
 ].map(path => new URL(path, self.registration.scope).href);
 
