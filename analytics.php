@@ -30,15 +30,31 @@ if (!in_array($event, $events, true)) {
     exit;
 }
 
+// Ignore automated fetches, preview services and privacy opt-outs before any write.
+$ua = trim($_SERVER['HTTP_USER_AGENT'] ?? '');
+$purpose = ($_SERVER['HTTP_SEC_PURPOSE'] ?? '') . ' ' . ($_SERVER['HTTP_PURPOSE'] ?? '');
+if ($ua === '' || preg_match('~bot\b|bot[-_/0-9]|crawler|spider|headless|google-safety|googleother|google-inspectiontool|google-read-aloud|googleweblight|google-site-verification|googleimageproxy|facebookexternalhit|facebot|meta-external|meta-webindexer|preview|unfurl|^whatsapp\b|python-|python/|curl/|wget/|go-http-client|lighthouse|pagespeed|phantomjs|selenium|playwright|puppeteer|scrapy|monitoring|uptimerobot|linkchecker|urlscan|httpclient|node-fetch|^node$|^axios~i', $ua)
+    || preg_match('~prefetch|prerender|preview~i', $purpose)
+    || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1' || ($_SERVER['HTTP_DNT'] ?? '') === '1') {
+    http_response_code(204);
+    exit;
+}
+
+// Old cached clients have no interaction signal. Keep their events out of filtered totals.
+if (($request['v'] ?? null) !== 2 || ($request['trusted'] ?? null) !== true) {
+    http_response_code(204);
+    exit;
+}
+
 // Keep the rollup and its lock outside public_html on the Hostinger plan.
 $directory = dirname(__DIR__, 2) . '/.raah-analytics';
-$path = $directory . '/daily.json';
+$path = $directory . '/filtered-v2.json';
 if (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory)) {
     http_response_code(503);
     exit;
 }
 
-$lock = @fopen($directory . '/daily.lock', 'c');
+$lock = @fopen($directory . '/filtered-v2.lock', 'c');
 if ($lock === false || !flock($lock, LOCK_EX)) {
     http_response_code(503);
     exit;

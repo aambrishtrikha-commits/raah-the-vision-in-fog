@@ -1,9 +1,9 @@
-const name = 'raah-v15:' + self.registration.scope;
+const name = 'raah-v16:' + self.registration.scope;
 const local = path => new URL(path, self.registration.scope).href;
-const home = local('index.html?v=15');
+const home = local('index.html?v=16');
 const assets = [
   home, 'style.css?v=15','review.js?v=15','ui.js?v=15','renderer.js?v=15',
-  'analytics.js?v=15','manifest.webmanifest?v=15','icon.svg?v=15','icon-192.png?v=15','icon-512.png?v=15',
+  'analytics.js?v=16','manifest.webmanifest?v=15','icon.svg?v=15','icon-192.png?v=15','icon-512.png?v=15',
   'Raah.svg','still.svg','manrope.ttf','static.webp','festive.webp','github-mark.svg',
   'classic.html','classic.css','classic-renderer.js','app.js?v=15','sample.js','use.html',
   'delhi.jpg','flyover.jpg','fog-highway.mp4','night.mp4','urban.mp4','village.mp4','rider.jpg','road.jpg',

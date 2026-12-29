@@ -4,6 +4,8 @@
   if (location.origin !== 'https://raah.appd.ai') return;
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
 
+  if (navigator.webdriver || /bot\b|bot[-_\/0-9]|crawler|spider|headless|google-safety|googleother|google-inspectiontool|google-read-aloud|googleweblight|google-site-verification|googleimageproxy|facebookexternalhit|facebot|meta-external|meta-webindexer|preview|unfurl|^whatsapp\b|python-|python\/|curl\/|wget\/|go-http-client|lighthouse|pagespeed|phantomjs|selenium|playwright|puppeteer|scrapy|monitoring|uptimerobot|linkchecker|urlscan|httpclient|node-fetch|^node$|^axios/i.test(navigator.userAgent)) return;
+
   const params = new URLSearchParams(location.search);
   const campaigns = [
     { name: 'short', source: 'youtube', medium: 'video', content: 'vaibhav_sisinity_short' },
@@ -22,7 +24,7 @@
     fetch('./analytics.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event }),
+      body: JSON.stringify({ event, v: 2, trusted: true }),
       credentials: 'omit',
       keepalive: true,
       cache: 'no-store',
@@ -42,12 +44,26 @@
   const from = document.referrer ? new URL(document.referrer) : null;
   const internal = from?.origin === location.origin && from.pathname !== location.pathname &&
     [from.pathname, location.pathname].includes('/classic.html');
-  if (campaign && !internal) count(campaign.name + '_visit');
+  // One engaged arrival per page load. Passive views and prerenders do not count.
+  let pending = Boolean(campaign && !internal);
+  const inputs = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'click'];
+  function engage(event) {
+    if (!pending || !event.isTrusted || document.visibilityState !== 'visible' || document.prerendering) return;
+    pending = false;
+    for (const type of inputs) document.removeEventListener(type, engage, true);
+    count(campaign.name + '_visit');
+  }
+  if (pending) {
+    for (const type of inputs) document.addEventListener(type, engage, { capture: true, passive: true });
+  }
 
+  function countRepoClick(event) {
+    if (!event.isTrusted || document.prerendering) return;
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    engage(event);
+    count((campaign?.name ?? 'other') + '_github_click');
+  }
   const repoLink = document.getElementById('repoLink');
-  const countRepoClick = () => count((campaign?.name ?? 'other') + '_github_click');
-  repoLink.addEventListener('click', countRepoClick);
-  repoLink.addEventListener('auxclick', event => {
-    if (event.button === 1) countRepoClick();
-  });
+  repoLink?.addEventListener('click', countRepoClick);
+  repoLink?.addEventListener('auxclick', countRepoClick);
 })();
