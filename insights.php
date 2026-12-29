@@ -11,18 +11,20 @@ $dir = dirname(__DIR__,2).'/.raah-analytics';
 $search = $dir.'/search-daily.json';
 $config=json_decode((string)@file_get_contents($dir.'/insights-access.json'),true);
 if (!is_string($config['login']??null) || !is_string($config['sync']??null)) stop(503);
+$ga = $dir.'/ga4-daily.json';
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($post && isset($_GET['sync'])) {
-    // Separate high-entropy write-only key for the Search Console feed.
+    $isGa = $_GET['sync']==='ga4';
+    if ($isGa) $search=$ga;
     if (!hash_equals($config['sync'],hash('sha256',$_SERVER['HTTP_X_RAAH_SYNC'] ?? ''))) stop(403);
     $rows = json_decode((string)file_get_contents('php://input',false,null,0,131072),true);
     if (!is_array($rows) || !$rows || count($rows)>500) stop(400);
     foreach ($rows as $day=>$v) {
         if (!preg_match('/^\d{4}-\d\d-\d\d$/D',(string)$day) || strtotime($day)===false ||
-            gmdate('Y-m-d',strtotime($day))!==$day || $day>gmdate('Y-m-d') ||
+            gmdate('Y-m-d',strtotime($day))!==$day || $day>gmdate('Y-m-d',time()+($isGa?19800:0)) ||
             !is_array($v) || count($v)!==4 || !is_int($v[0]??null) || !is_int($v[1]??null) ||
             $v[0]<0 || $v[1]<0 || !is_numeric($v[2]??null) || !is_finite((float)$v[2]) ||
-            $v[2]<0 || !is_bool($v[3]??null)) stop(400);
+            $v[2]<0 || ($isGa ? (!is_int($v[2]) || !is_int($v[3]??null) || $v[3]<0) : !is_bool($v[3]??null))) stop(400);
     }
     if (!is_dir($dir) && !@mkdir($dir,0700)) stop(503);
     $old = is_file($search) ? json_decode((string)file_get_contents($search),true) : ['days'=>[]];
@@ -64,7 +66,7 @@ if (isset($_GET['data'])) {
         return $rows;
     }
     if (!is_readable($dir)) stop(503);
-    echo json_encode(['today'=>gmdate('Y-m-d'),'events'=>readReport($dir.'/filtered-v2.json'),'search'=>readReport($search)]);
+    echo json_encode(['today'=>gmdate('Y-m-d'),'events'=>readReport($dir.'/filtered-v2.json'),'search'=>readReport($search),'ga'=>readReport($ga)]);
     exit;
 }
 ?>
@@ -86,6 +88,7 @@ if (isset($_GET['data'])) {
 <h2>Campaign performance</h2><div id="channels"></div><p id="note"></p>
 <h2>Day by day <small>UTC</small></h2><div id="daily" class="scroll"></div>
 <p>Visits require an interaction on a visible page. Known bots and previews are excluded. Conversion = GitHub clicks ÷ engaged visits. Repeat clicks can exceed 100%. A dash means no denominator or no coverage. Counts are events, not unique people.</p>
+<h2>Google Analytics 4 <small>ALL TRAFFIC · IST</small></h2><p id="gaStatus"></p><div id="ga" class="scroll"></div>
 <h2>Google Search <small>RAAH.APPD.AI · ALL CHANNELS</small></h2><p id="fresh"></p><section id="google"></section><div id="search" class="scroll"></div>
 <h2>GitHub <small>REPOSITORY TOTALS · NOW</small></h2><p id="repo">Checking repository…</p>
 </div></main><script src="insights.js"></script>

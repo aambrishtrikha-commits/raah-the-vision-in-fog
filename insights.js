@@ -57,6 +57,10 @@ function render(){
  grid('daily',['Date','Visits','Clicks','Rate'],daily);
  $('note').textContent=(tracked.length?'Untagged GitHub clicks across the site · '+tracked.reduce((n,d)=>n+count(d,'other_github_click'),0)+' (excluded from campaign totals). ':'')+'Filter started 29 Dec 2026 UTC, a partial day. Earlier raw counts excluded.';
  $('status').textContent='Updated '+data.time+' UTC · '+(tracked.length?(data.events?'Filtered activity':'No filtered events recorded yet'):'Outside tracking coverage');
+ const ga=data.ga;
+ const gaRows=dates.filter(d=>ga?.days[d]).map(d=>[d,...ga.days[d]]);
+ $('gaStatus').textContent=ga?'GA4 · '+gaRows.length+' days reported · synced '+ga.updated.slice(0,16).replace('T',' ')+' UTC. Daily active users may return on multiple days.':'Waiting for the first GA4 report. Missing days are excluded.';
+ grid('ga',['Date','Active users','Sessions','Engaged','Views'],gaRows);
  const g=data.search;
  const gs=dates.filter(d=>g?.days[d]).map(d=>[d,...g.days[d]]);
  const imp=sum(gs,1),click=sum(gs,2);
@@ -65,6 +69,9 @@ function render(){
  cards('google',[['Impressions',gs.length?imp:null],['Search clicks',gs.length?click:null],['CTR',ratio(click,imp)],['Avg. position',position]]);
  grid('search',['Date','Views','Clicks','CTR','Pos.'],gs.map(([d,i,c,p,u])=>[d+(u?'*':''),i,c,ratio(c,i),i?p.toFixed(1):null]));
  exportRows=[['Date','Time zone','Channel','Visits','GitHub clicks','Conversion','Impressions','Search clicks','CTR','Position','Preliminary'],...rows.map(([d,...r])=>[d,'UTC',...r,'','','','','']),...tracked.map(d=>[d,'UTC','Untagged (sitewide)','',count(d,'other_github_click'),'','','','','','']),...gs.map(([d,i,c,p,u])=>[d,'Pacific','Google Search','','','',i,c,ratio(c,i),i?p:'',u])];
+ exportRows[0].push('Active users','Sessions','Engaged sessions','Page views');
+ for(const row of exportRows.slice(1))row.push('','','','');
+ for(const [d,...r] of gaRows)exportRows.push([d,'IST','GA4','','','','','','','','',...r]);
  $('report').hidden=false;$('csv').disabled=false;
 }
 async function refresh(){
