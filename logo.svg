@@ -1,8 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 382 128" role="img" aria-labelledby="title">
-  <title id="title">Raah</title>
-  <rect width="128" height="128" rx="31" fill="#3d4cb2"/>
-  <path d="M35 67a29 29 0 1 1 58 0" fill="none" stroke="#f5b656" stroke-width="8" stroke-linecap="round"/>
-  <path d="M28 98h72L74 67H55Z" fill="#fffaf0"/>
-  <path d="M64 73v5m0 7v6" stroke="#3d4cb2" stroke-width="3.8" stroke-linecap="round"/>
-  <path fill="#282c45" fill-rule="evenodd" d="M156 96V32h25c16 0 25 8 25 21 0 9-5 16-13 19l16 24h-15l-14-22h-11v22zm13-33h11c8 0 12-3 12-10s-4-10-12-10h-11zm44 9c0-15 9-25 22-25 6 0 11 3 14 7v-6h12v48h-12v-6c-3 5-8 7-14 7-13 0-22-10-22-25zm13 0c0 9 4 14 11 14s12-5 12-14c0-8-5-14-12-14s-11 6-11 14zm42 0c0-15 9-25 22-25 6 0 11 3 14 7v-6h12v48h-12v-6c-3 5-8 7-14 7-13 0-22-10-22-25zm13 0c0 9 4 14 11 14s12-5 12-14c0-8-5-14-12-14s-11 6-11 14zm44 24V29h13v25c3-4 8-7 15-7 11 0 17 7 17 19v30h-13V68c0-6-3-10-9-10-6 0-10 4-10 11v27z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 182 56" role="img" aria-label="Raah">
+<style>
+@keyframes drive{to{stroke-dashoffset:-24}}
+@keyframes arrive{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+.lane{animation:drive 1.8s linear infinite}
+.letter{animation:arrive .44s ease-out backwards}
+.two{animation-delay:.1s}.three{animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){.lane,.letter{animation:none}}
+</style>
+<path fill="#e34a20" fill-rule="evenodd" d="M3 52V4H28C53 4 54 31 38 36L51 52H34L23 38H17V52ZM17 15V27H27C37 27 37 15 27 15Z"/>
+<path d="M5 52V6M15 52V6" stroke="#ffcc91" stroke-width="1.6"/>
+<path class="lane" d="M10 4V52" stroke="white" stroke-dasharray="6 6" stroke-width="2.6"/>
+<g fill="#0c3a34" fill-rule="evenodd">
+<path id="a" class="letter" d="M80 16H92V52H80V48C70 58 51 52 51 34S70 10 80 20ZM72 25C61 25 61 43 72 43S83 25 72 25Z"/>
+<path class="letter two" d="M125 16H137V52H125V48C115 58 96 52 96 34S115 10 125 20ZM117 25C106 25 106 43 117 43S128 25 117 25Z"/>
+<path class="letter three" d="M142 4H154V20C164 10 179 15 179 30V52H167V33C167 23 154 23 154 33V52H142Z"/>
+</g></svg>

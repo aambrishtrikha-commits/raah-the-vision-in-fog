@@ -9,7 +9,7 @@ function createRenderer(canvas, state) {
 
   const params = [
     { k: 'veil', name: 'Haze reduction', min: 0, max: 1, step: .01 },
-    { k: 'contrast', name: 'Contrast limit', min: 1, max: 5, step: .05 },
+    { k: 'contrast', name: 'Contrast limit', min: 1, max: 6, step: .05 },
     { k: 'exposure', name: 'Exposure', min: .5, max: 2, step: .01 },
     { k: 'gamma', name: 'Gamma', min: .45, max: 1.6, step: .01 },
     { k: 'history', name: 'Temporal smoothing', min: 0, max: .8, step: .01 },
@@ -64,9 +64,11 @@ function createRenderer(canvas, state) {
     uniform vec3 levels;
     uniform vec4 tone;
     uniform vec2 detail;
+    uniform vec4 balance;
+    uniform vec4 art;
     uniform vec2 divider;
     uniform bool raw;
-    uniform vec4 balance;
+    uniform bool denseReview;
     uniform bool nearReview;
     // Reject unrelated bright lamps, captions and dark borders across the kernel.
     vec2 sampleTone(vec2 pos, float y) {
@@ -106,7 +108,7 @@ function createRenderer(canvas, state) {
 
       vec3 color = texture2D(gradeFrame, uv).rgb;
       float edgeAmount = 0.0;
-      if (detail.x > 0.001 || detail.y > 0.001) {
+      if (detail.x > 0.001 || detail.y > 0.001 || art.x > 0.0) {
         vec3 west = texture2D(gradeFrame, uv - vec2(pixelStep.x, 0.0)).rgb;
         vec3 east = texture2D(gradeFrame, uv + vec2(pixelStep.x, 0.0)).rgb;
         vec3 south = texture2D(gradeFrame, uv - vec2(0.0, pixelStep.y)).rgb;
@@ -117,8 +119,10 @@ function createRenderer(canvas, state) {
         vec3 average = (color * 2.0 + west * weights.x + east * weights.y
                       + south * weights.z + north * weights.w) / (2.0 + dot(weights, vec4(1.0)));
         color = mix(color, average, detail.x);
+        vec3 soft = (west+east+north+south+color*2.0)/6.0;
+        color = mix(color,soft,art.x*art.w);
         float gradient = length(vec2(lightness(east) - lightness(west), lightness(north) - lightness(south)));
-        edgeAmount = smoothstep(0.035, 0.20, gradient) * detail.y;
+        edgeAmount = smoothstep(0.035, 0.20, gradient) * max(detail.y,art.x*art.z);
       }
 
       float luminance = lightness(color);
@@ -129,13 +133,19 @@ function createRenderer(canvas, state) {
       float mapped = (luminance - pivot) * slope + pivot - veilOffset;
 
       // A smooth lower bound protects shadow separation before exposure and gamma.
-      float shadowFloor = luminance * (1.0 - 0.10 * tone.x);
+      // Reduce the shadow floor only in low-contrast scenes with a raised black point.
+      float fog = smoothstep(.14,.44,levels.x)*(1.0-smoothstep(.40,.72,spread));
+      float shadowFloor = luminance * (1.0 - tone.x*(.10+.64*fog));
+      mapped -= fog*tone.x*.10;
       float transition = min(0.14 * luminance, 0.055) * tone.x;
       float overlap = max(0.0, transition - abs(mapped - shadowFloor));
       float lifted = max(mapped, shadowFloor) + overlap * overlap / max(4.0 * transition, 0.0001);
-      float graded = pow(clamp(lifted * tone.z, 0.0, 1.0), tone.w);
-
-      // Scale all chroma channels together only if the graded color would clip.
+      // Lift mid-shadows, then roll off strong highlights without changing hue.
+      lifted += balance.x * .42 * (0.5-lifted)*smoothstep(.0,.18,luminance);
+      float exposed = max(0.0,lifted*tone.z);
+      float excess = max(0.0,exposed-.60);
+      float shoulder = min(.60,exposed)+.34*excess/(.34+excess);
+      float graded = pow(clamp(mix(exposed,shoulder,balance.z),0.0,1.0),tone.w);
       float chromaGain=1.;
       if (nearReview) {
         // Compress broad fog glow separately from small, supported changes in luminance.
@@ -167,14 +177,39 @@ function createRenderer(canvas, state) {
         float span=max(max(color.r,color.g),color.b)-min(min(color.r,color.g),color.b);
         float chromatic=smoothstep(.07,.20,span)*(1.-smoothstep(.30,.63,span));
         chromaGain+=tone.x*1.20*chromatic*smoothstep(.32,.65,y);
+      } else if (denseReview) {
+        float y=luminance;
+        float originalY=lightness(original);
+        vec2 px=pixelStep*clamp(.038/max(pixelStep.x,pixelStep.y),6.,32.);
+        float nearY=localMean(y,px*.28);
+        float farY=localMean(y,px);
+        float delta=y-mix(nearY,farY,.68);
+        float mask=smoothstep(.006,.03,abs(delta));
+        float gain=clamp(tone.y-1.,0.,3.0)*tone.x;
+        float confidence=1.-.75*smoothstep(.06,.145,abs(y-nearY));
+        float textureBoost=clamp(delta*gain*mask,-.145,.068)*confidence;
+        float base=.95*y-.124*smoothstep(.04,.32,y)+.058*smoothstep(.40,.63,y);
+        float target=base+textureBoost*(1.-smoothstep(.55,.78,y));
+        // Limit darkening in deep shadows, and attenuate the shoulder before clipping.
+        float shadow=1.-smoothstep(.28,.50,farY);
+        float road=y*1.29-.047+clamp(delta*gain*mask,-.038,.125);
+        target=mix(max(.52*y,target),max(.73*y,road),shadow);
+        target=mix(y,target,tone.x);
+        target=mix(target,.5+(target-.5)*.65,balance.x);
+        float adjusted=pow(clamp(target*tone.z,0.,1.),tone.w);
+        float cap=originalY*(1.-balance.z*.18*smoothstep(.56,.97,originalY));
+        graded=min(adjusted,cap+.10*(1.-smoothstep(.42,.64,originalY)));
       }
-      vec3 chroma = (color - vec3(luminance)) * chromaGain;
+      graded = mix(graded,floor(graded*(art.y-1.0)+.5)/(art.y-1.0),art.x);
+
+      // Scale all chroma channels together only if the graded color would clip.
+      vec3 chroma = (color - vec3(luminance)) * chromaGain * balance.w * (1.0-balance.y);
       float below = max(0.0, -min(min(chroma.r, chroma.g), chroma.b));
       float above = max(0.0, max(max(chroma.r, chroma.g), chroma.b));
       float colorScale = min(1.0, min(graded / max(below, 0.0001),
         (1.0 - graded) / max(above, 0.0001)));
       vec3 preservedColor = clamp(vec3(graded) + chroma * colorScale, 0.0, 1.0);
-      gl_FragColor = vec4(mix(preservedColor, vec3(0.68, 0.87, 1.0), edgeAmount), 1.0);
+      gl_FragColor = vec4(mix(preservedColor, mix(vec3(1.0,.72,.12),vec3(.06,.09,.18),art.x), edgeAmount), 1.0);
     }
   `);
 
@@ -323,7 +358,7 @@ function createRenderer(canvas, state) {
     if (!state.auto) return;
 
     const [low, mid, high] = levels;
-    const mode = mid < .24 && high < .58 ? 'night'
+    const mode = mid < .24 ? 'night'
       : low > .37 && high - low < .44 ? 'dense'
       : low > .20 && high - low < .60 ? 'light' : 'off';
     if (mode !== pendingMode) {
@@ -372,10 +407,12 @@ function createRenderer(canvas, state) {
     gl.uniform3fv(u.levels, levels);
     gl.uniform4f(u.tone, preset.veil, preset.contrast, preset.exposure, preset.gamma);
     gl.uniform2f(u.detail, preset.smoothing, preset.edges);
+    gl.uniform4f(u.balance,preset.flat,preset.mono,preset.glare,preset.colour);
+    gl.uniform4f(u.art,preset.cartoon,preset.steps,preset.ink,preset.blur);
     gl.uniform2f(u.divider, state.compare ? state.split : -1, .5 / width);
     gl.uniform1i(u.raw, raw);
-    gl.uniform1i(u.nearReview, mode === 'near' || preset.nearFog === true);
-    gl.uniform4f(u.balance, 0, 0, preset.glare ?? 0, 1);
+    gl.uniform1i(u.nearReview,mode === "near" || preset.nearFog === true);
+    gl.uniform1i(u.denseReview,mode === "dense" || preset.localFog === true);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   }
@@ -397,3 +434,4 @@ function createRenderer(canvas, state) {
     }
   };
 }
+

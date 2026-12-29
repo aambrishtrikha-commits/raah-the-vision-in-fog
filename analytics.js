@@ -30,7 +30,19 @@
     }).catch(() => {});
   }
 
-  if (campaign) count(campaign.name + '_visit');
+  // Keep the same channel on internal tool changes without counting a second arrival.
+  if (campaign) {
+    const tags = new URLSearchParams();
+    for (const k of ['utm_source','utm_medium','utm_campaign','utm_content']) tags.set(k, params.get(k));
+    for (const id of ['classic','studio','backStudio']) {
+      const link = document.getElementById(id);
+      if (link) link.search = tags.toString();
+    }
+  }
+  const from = document.referrer ? new URL(document.referrer) : null;
+  const internal = from?.origin === location.origin && from.pathname !== location.pathname &&
+    [from.pathname, location.pathname].includes('/classic.html');
+  if (campaign && !internal) count(campaign.name + '_visit');
 
   const repoLink = document.getElementById('repoLink');
   const countRepoClick = () => count((campaign?.name ?? 'other') + '_github_click');

@@ -444,7 +444,7 @@ function offline() {
     $('offline').textContent = 'Offline access unavailable';
     return;
   }
-  navigator.serviceWorker.register('./sw.js?v=14').then(() => navigator.serviceWorker.ready).then(() => {
+  navigator.serviceWorker.register('./sw.js?v=15').then(() => navigator.serviceWorker.ready).then(() => {
     $('offline').textContent = 'Available offline';
     $('offline').setAttribute('data-ready', '');
   }).catch(() => { $('offline').textContent = 'Offline setup unavailable'; });

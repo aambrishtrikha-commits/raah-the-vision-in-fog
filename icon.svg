@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <title>Raah</title>
-  <rect width="128" height="128" rx="31" fill="#3d4cb2"/>
-  <path d="M35 67a29 29 0 1 1 58 0" fill="none" stroke="#f5b656" stroke-width="8" stroke-linecap="round"/>
-  <path d="M28 98h72L74 67H55Z" fill="#fffaf0"/>
-  <path d="M64 73v5m0 7v6" stroke="#3d4cb2" stroke-width="3.8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -4 64 64" role="img" aria-label="Raah">
+
+<rect x="-5" y="-4" width="64" height="64" fill="#f6f5ed"/><path fill="#e34a20" fill-rule="evenodd" d="M3 52V4H28C53 4 54 31 38 36L51 52H34L23 38H17V52ZM17 15V27H27C37 27 37 15 27 15Z"/>
+<path d="M5 52V6M15 52V6" stroke="#ffcc91" stroke-width="1.6"/>
+<path class="lane" d="M10 4V52" stroke="white" stroke-dasharray="6 6" stroke-width="2.6"/>
 </svg>
