@@ -57,6 +57,9 @@ function render(){
  grid('daily',['Date','Visits','Clicks','Rate'],daily);
  $('note').textContent=(tracked.length?'Untagged GitHub clicks across the site · '+tracked.reduce((n,d)=>n+count(d,'other_github_click'),0)+' (excluded from campaign totals). ':'')+'Filter started 29 Dec 2026 UTC, a partial day. Earlier raw counts excluded.';
  $('status').textContent='Updated '+data.time+' UTC · '+(tracked.length?(data.events?'Filtered activity':'No filtered events recorded yet'):'Outside tracking coverage');
+ const test=data.check;
+ const latest=test?.days[Object.keys(test.days).sort().pop()];
+ $('check').textContent=latest?'Installation test · '+test.updated.slice(0,16).replace('T',' ')+' UTC · Realtime snapshot including test traffic. Page views '+latest[0]+' · Session starts '+latest[1]+' · First visits '+latest[2]+' · Engagement events '+latest[3]+'. This snapshot is separate from the daily report.':'';
  const ga=data.ga;
  const gaRows=dates.filter(d=>ga?.days[d]).map(d=>[d,...ga.days[d]]);
  $('gaStatus').textContent=ga?'GA4 · '+gaRows.length+' days reported · synced '+ga.updated.slice(0,16).replace('T',' ')+' UTC. Daily active users may return on multiple days.':'Waiting for the first GA4 report. Missing days are excluded.';

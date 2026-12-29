@@ -12,9 +12,12 @@ $search = $dir.'/search-daily.json';
 $config=json_decode((string)@file_get_contents($dir.'/insights-access.json'),true);
 if (!is_string($config['login']??null) || !is_string($config['sync']??null)) stop(503);
 $ga = $dir.'/ga4-daily.json';
+$verification=$dir.'/ga4-check.json';
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($post && isset($_GET['sync'])) {
-    $isGa = $_GET['sync']==='ga4';
+    if(!in_array($_GET['sync'],['','ga4','ga4-check'],true)) stop(400);
+    $isGa = $_GET['sync']!=='';
+    if($_GET['sync']==='ga4-check') $ga=$verification;
     if ($isGa) $search=$ga;
     if (!hash_equals($config['sync'],hash('sha256',$_SERVER['HTTP_X_RAAH_SYNC'] ?? ''))) stop(403);
     $rows = json_decode((string)file_get_contents('php://input',false,null,0,131072),true);
@@ -66,7 +69,7 @@ if (isset($_GET['data'])) {
         return $rows;
     }
     if (!is_readable($dir)) stop(503);
-    echo json_encode(['today'=>gmdate('Y-m-d'),'events'=>readReport($dir.'/filtered-v2.json'),'search'=>readReport($search),'ga'=>readReport($ga)]);
+    echo json_encode(['today'=>gmdate('Y-m-d'),'events'=>readReport($dir.'/filtered-v2.json'),'search'=>readReport($search),'ga'=>readReport($ga),'check'=>readReport($verification)]);
     exit;
 }
 ?>
@@ -88,9 +91,9 @@ if (isset($_GET['data'])) {
 <h2>Campaign performance</h2><div id="channels"></div><p id="note"></p>
 <h2>Day by day <small>UTC</small></h2><div id="daily" class="scroll"></div>
 <p>Visits require an interaction on a visible page. Known bots and previews are excluded. Conversion = GitHub clicks ÷ engaged visits. Repeat clicks can exceed 100%. A dash means no denominator or no coverage. Counts are events, not unique people.</p>
-<h2>Google Analytics 4 <small>ALL TRAFFIC · IST</small></h2><p id="gaStatus"></p><div id="ga" class="scroll"></div>
+<h2>Google Analytics 4 <small>ALL TRAFFIC · IST</small></h2><a href="https://analytics.google.com/analytics/web/#/a384596452p571838735/realtime/overview" target="_blank" rel="noopener noreferrer">Open Google Realtime ↗</a><p id="check"></p><p id="gaStatus"></p><div id="ga" class="scroll"></div>
 <h2>Google Search <small>RAAH.APPD.AI · ALL CHANNELS</small></h2><p id="fresh"></p><section id="google"></section><div id="search" class="scroll"></div>
 <h2>GitHub <small>REPOSITORY TOTALS · NOW</small></h2><p id="repo">Checking repository…</p>
-</div></main><script src="insights.js"></script>
+</div></main><script src="insights.js?v=2"></script>
 <?php endif ?>
 <footer><picture><source media="(prefers-reduced-motion: reduce)" srcset="static.webp"><img width="72" src="festive.webp" alt="AppD AI"></picture>Private reporting · Raah Vision Studio</footer></body></html>
