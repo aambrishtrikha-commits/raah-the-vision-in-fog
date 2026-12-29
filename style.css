@@ -216,3 +216,4 @@ summary { min-height: 43px; align-content: center; cursor: pointer; font-weight:
   .usage { flex-wrap: wrap; }
   .startup-credit { flex-basis: 100%; order: 1; margin: 0; }
 }
+.modes [data-mode="near"] { grid-column: 1 / -1; }

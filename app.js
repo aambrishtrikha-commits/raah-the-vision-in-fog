@@ -3,8 +3,9 @@
 const $ = id => document.getElementById(id);
 const frame = $('frame');
 const state = { mode: 'auto', manualMode: 'dense', auto: true, compare: true, split: .48, p: null };
-const names = { light: 'Light fog', dense: 'Dense fog', night: 'Low light', lane: 'Edge detail', off: 'Original' };
+const names = { near: 'Near Zero v2', light: 'Light fog', dense: 'Dense fog', night: 'Low light', lane: 'Edge detail', off: 'Original' };
 const descriptions = {
+  near: 'Reduces glare and boosts faint detail. Compare with the original. Hidden objects may remain invisible.',
   light: 'Mild contrast and haze reduction.', dense: 'Stronger haze and contrast adjustment.',
   night: 'Lift shadows and smooth low-light noise.', lane: 'Highlight visible edges.',
   off: 'Show the original frame.'
@@ -34,7 +35,7 @@ function updateMode() {
   $('compare').disabled = effective === 'off' || Boolean(recording);
   $('split').disabled = !comparing;
   $('originalLabel').hidden = !comparing;
-  $('enhancedLabel').textContent = effective === 'off' ? 'Original' : 'Enhanced';
+  $('enhancedLabel').textContent = effective === 'off' ? 'Original' : effective === 'near' ? 'Near Zero v2' : 'Enhanced';
   $('handle').hidden = !comparing;
   positionHandle();
 }
@@ -110,7 +111,7 @@ function selectMode(mode) {
   state.auto = mode === 'auto';
   if (mode !== 'auto') state.manualMode = mode;
   state.p = { ...renderer.presets[mode === 'auto' ? 'dense' : mode] };
-  if (state.auto) renderer.resetHistory();
+  renderer.resetHistory();
   syncSliders();
   updateMode();
   schedule(state.auto ? 14 : 1);

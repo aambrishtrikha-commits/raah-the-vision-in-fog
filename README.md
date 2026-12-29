@@ -6,6 +6,10 @@ Raah is an open-source web app for enhancing foggy and low-light footage from a 
 
 [Project website: raah.appd.ai](https://raah.appd.ai)
 
+## Near Zero v2
+
+Choose **Enhance → Near Zero v2** to review footage with diffuse headlight glare or faint vehicle markings. Drag the divider to compare the original and processed views of the same frame. The filter adjusts contrast at three scales and limits bright highlights. It can also emphasise reflections, droplets or compression noise. It cannot recover details the camera did not capture. Use only for stationary or passenger review, never for driving guidance.
+
 ## Run locally
 
 Open `index.html` directly after extracting the ZIP to try the sample or import a photo or video. For camera and offline installation testing, serve it on localhost:

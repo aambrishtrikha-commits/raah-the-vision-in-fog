@@ -19,6 +19,7 @@ function createRenderer(canvas, state) {
   const presets = {
     off: { veil: 0, contrast: 1, exposure: 1, gamma: 1, history: 0, smoothing: 0, edges: 0 },
     light: { veil: .52, contrast: 2.2, exposure: 1, gamma: .98, history: .18, smoothing: .18, edges: 0 },
+    near: { veil:.92, contrast:4.4, exposure:1, gamma:1, history:.20, smoothing:.66, edges:0, nearFog:true, glare:.9 },
     dense: { veil: .88, contrast: 3.5, exposure: 1.03, gamma: .96, history: .26, smoothing: .30, edges: 0 },
     night: { veil: .08, contrast: 1.25, exposure: 1.12, gamma: .65, history: .40, smoothing: .52, edges: 0 },
     lane: { veil: .70, contrast: 2.8, exposure: 1, gamma: .96, history: .22, smoothing: .26, edges: .74 }
@@ -65,6 +66,27 @@ function createRenderer(canvas, state) {
     uniform vec2 detail;
     uniform vec2 divider;
     uniform bool raw;
+    uniform vec4 balance;
+    uniform bool nearReview;
+    // Reject unrelated bright lamps, captions and dark borders across the kernel.
+    vec2 sampleTone(vec2 pos, float y) {
+      float a=lightness(texture2D(gradeFrame,pos).rgb);
+      float w=1.0-smoothstep(.115,.245,abs(a-y));
+      return vec2(a*w,w);
+    }
+    float localMean(float y,vec2 stepSize) {
+      vec2 d=stepSize*.7071;
+      vec2 sum=vec2(y,1.);
+      sum+=sampleTone(uv+vec2(stepSize.x,0.),y);
+      sum+=sampleTone(uv-vec2(stepSize.x,0.),y);
+      sum+=sampleTone(uv+vec2(0.,stepSize.y),y);
+      sum+=sampleTone(uv-vec2(0.,stepSize.y),y);
+      sum+=sampleTone(uv+d,y);
+      sum+=sampleTone(uv-d,y);
+      sum+=sampleTone(uv+vec2(d.x,-d.y),y);
+      sum+=sampleTone(uv-vec2(d.x,-d.y),y);
+      return sum.x/sum.y;
+    }
 
     float similar(vec3 color, float center) {
       return max(0.0, 1.0 - abs(lightness(color) - center) / 0.07);
@@ -114,7 +136,39 @@ function createRenderer(canvas, state) {
       float graded = pow(clamp(lifted * tone.z, 0.0, 1.0), tone.w);
 
       // Scale all chroma channels together only if the graded color would clip.
-      vec3 chroma = color - vec3(luminance);
+      float chromaGain=1.;
+      if (nearReview) {
+        // Compress broad fog glow separately from small, supported changes in luminance.
+        float y=luminance;
+        vec2 px=pixelStep*clamp(.055/max(pixelStep.x,pixelStep.y),9.,42.);
+        float inner=localMean(y,px*.14);
+        float mid=localMean(y,px*.47);
+        float wide=localMean(y,px);
+        float fine=y-inner;
+        float structure=inner-mid;
+        float body=mid-wide;
+        // Give more weight to gradients that persist over neighbouring scales.
+        float support=smoothstep(.002,.018,abs(structure)+.55*abs(body));
+        float ridge=fine*smoothstep(.003,.015,abs(fine));
+        float signal=ridge*(.23+.50*support)+structure*.78+body*.32;
+        float trust=(1.-smoothstep(.035,.12,abs(fine)))*smoothstep(.003,.015,abs(signal));
+        float delta=(tone.y-1.)*tone.x*signal*trust;
+        delta=delta/(1.+abs(delta)*6.);
+        // Keep midtone slope and limit the brightening of isolated highlights.
+        float base=y*(1.-tone.x*(.15+.20*smoothstep(.27,.79,y)));
+        base+=tone.x*.022*smoothstep(.03,.18,y)*(1.-smoothstep(.23,.47,y));
+        float target=base+delta*(1.-.72*smoothstep(.70,.99,y));
+        target=mix(target,.5+(target-.5)*.6,balance.x);
+        float adjusted=pow(clamp(target*tone.z,0.,1.),tone.w);
+        float srcY=lightness(original);
+        float cap=srcY*(1.-.33*balance.z*smoothstep(.32,.88,srcY));
+        graded=min(adjusted,cap+.075*(1.-smoothstep(.32,.72,srcY)));
+        // Expand existing colour differences in low-saturation haze, without assigning object classes.
+        float span=max(max(color.r,color.g),color.b)-min(min(color.r,color.g),color.b);
+        float chromatic=smoothstep(.07,.20,span)*(1.-smoothstep(.30,.63,span));
+        chromaGain+=tone.x*1.20*chromatic*smoothstep(.32,.65,y);
+      }
+      vec3 chroma = (color - vec3(luminance)) * chromaGain;
       float below = max(0.0, -min(min(chroma.r, chroma.g), chroma.b));
       float above = max(0.0, max(max(chroma.r, chroma.g), chroma.b));
       float colorScale = min(1.0, min(graded / max(below, 0.0001),
@@ -320,6 +374,8 @@ function createRenderer(canvas, state) {
     gl.uniform2f(u.detail, preset.smoothing, preset.edges);
     gl.uniform2f(u.divider, state.compare ? state.split : -1, .5 / width);
     gl.uniform1i(u.raw, raw);
+    gl.uniform1i(u.nearReview, mode === 'near' || preset.nearFog === true);
+    gl.uniform4f(u.balance, 0, 0, preset.glare ?? 0, 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   }
