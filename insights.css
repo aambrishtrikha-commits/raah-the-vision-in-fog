@@ -1,0 +1,16 @@
+@font-face{font-family:Manrope;src:url(manrope.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#f5f6ef;color:#103e37;font:15px/1.5 Manrope,system-ui,sans-serif}
+main,header,footer{width:min(94%,960px);margin:auto}header,footer,.line,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,footer{padding:20px 0;border-bottom:1px solid #d6dfd7}header form,h1{margin-right:auto}picture{display:flex}footer{font-size:12px;margin-top:40px;border-top:1px solid #d6dfd7}
+.login{max-width:430px;margin:10vh auto;background:white;padding:32px;border-radius:20px}
+.login input,.primary{width:100%}small{font-size:11px;letter-spacing:.09em;color:#a4391f;font-weight:800}
+h1,h2{letter-spacing:-.04em;line-height:1.14}h1{font-size:clamp(26px,4vw,38px);margin-block:25px}h2{margin-top:32px;font-size:22px}h2 small{display:inline-block;margin-left:6px}
+button,select,input{font:inherit;font-weight:650;color:inherit;background:white;border:1px solid #bdccc4;border-radius:9px;padding:10px;min-height:44px;min-width:0}
+button,select{cursor:pointer}button{transition:background .16s,color .16s}button:hover,.primary,#csv{background:#11473e;color:white}button.primary:hover,#csv:hover{background:#a4391f}button:disabled{opacity:.6}label{font-size:13px;font-weight:700;display:grid;gap:5px;flex:1;min-width:0}
+p{color:#49635d;font-size:14px}p[role=alert]{color:#922b16}
+section>div{flex:1;background:white;border-radius:14px;padding:18px;font-weight:650}
+#metrics>div:first-child{background:#10463b;color:white}strong{display:block;font-size:clamp(24px,4vw,38px);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+table{width:100%;border-spacing:0;background:white;font-variant-numeric:tabular-nums}td,th{padding:12px;text-align:right;border-bottom:1px solid #e2e9e5}td:first-child,th:first-child{text-align:left}th{background:#e0ebe5;position:sticky;top:0;font-size:13px}tr:hover{background:#fcf2e7}
+.scroll,#channels{border-radius:12px;overflow:auto;max-height:335px}
+@media(max-width:650px){.filters{display:grid;grid-template-columns:1fr 1fr}.line,section{gap:6px}h1{width:100%;margin-bottom:7px}section>div{font-size:11px;padding:10px 6px;min-width:0}#google>div{flex-basis:45%}td,th{padding:10px 4px;font-size:12px}input,select{width:100%;padding:8px}.login{padding:22px}header{padding:12px 0}header img{width:80px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
